@@ -1,0 +1,25 @@
+Window 2020-01-01 to 2026-09-17: 2452 days (wind farm's extra day, 18 Sep 2026, dropped); current system from 2025-01-01
+Tuesdays kept as they are (a regular pattern of this system, not outliers)
+Demand: 2 broken Tuesdays repaired (2020-07-07, 2022-08-02)
+Price: 30 missing days filled (5 of them Tuesdays)
+Generation: 30 missing days filled; 112 full and 7 partial dropout days rebuilt (119 in all, in 9 spells)
+Dropout fits (spell, normal days used, intercept, slope, Tuesday term):
+  2022-10-16 to 2022-10-17: n=100, -1382, 0.98, +4332 MW
+  2022-11-20 to 2022-11-22: n=74, -1590, 0.96, +5117 MW
+  2022-11-30 to 2023-01-12: n=115, -340, 0.81, +5799 MW
+  2023-04-23 to 2023-05-03: n=120, -1960, 0.86, +3962 MW
+  2024-02-07 to 2024-02-20: n=120, 408, 0.83, +4946 MW
+  2025-03-08 to 2025-03-12: n=108, 1037, 0.86, +4898 MW
+  2025-03-21 to 2025-04-01: n=115, 2130, 0.80, +3912 MW
+  2026-06-29 to 2026-07-01: n=95, 2843, 0.73, +1605 MW
+  2026-07-10 to 2026-08-03: n=102, 3666, 0.68, +1675 MW
+
+Accuracy of the repair rules
+Tuesday rule on known Tuesdays, demand: median error 3.2%, 90% of days within 8.0% (n=346)
+Tuesday rule on known Tuesdays, price: median error GBP 5.60/MWh (n=340)
+Straight line for a missing non-Tuesday price: median error GBP 3.84/MWh (300 hidden days)
+Dropout rebuild on masked windows of normal days (60 windows per length):
+   2 days: mean error 4.8% with the Tuesday term (6.8% without, straight line 7.1%), surplus/deficit call right on 82% of days (69% without)
+  11 days: mean error 6.8% with the Tuesday term (8.4% without, straight line 10.3%), surplus/deficit call right on 88% of days (78% without)
+  25 days: mean error 6.3% with the Tuesday term (7.3% without, straight line 11.2%), surplus/deficit call right on 86% of days (79% without)
+  42 days: mean error 7.3% with the Tuesday term (8.7% without, straight line 11.3%), surplus/deficit call right on 87% of days (78% without)

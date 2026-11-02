@@ -1,0 +1,338 @@
+{
+ "days": 2452,
+ "dropout_days": 119,
+ "all_years": {
+  "days": 2333,
+  "surplus_day_pct": 25.7,
+  "surplus_by_weekday_pct": [
+   18,
+   82,
+   16,
+   16,
+   17,
+   15,
+   16
+  ],
+  "surplus_by_month_pct": [
+   20,
+   17,
+   20,
+   36,
+   30,
+   29,
+   31,
+   29,
+   31,
+   15,
+   19,
+   26
+  ],
+  "wf_mean_MW": 425.0,
+  "price_mean": 46.9,
+  "price_by_weekday": [
+   50.2,
+   41.1,
+   51.0,
+   50.8,
+   48.8,
+   43.9,
+   42.4
+  ],
+  "price_surplus_days": 47.1,
+  "price_other_days": 46.9,
+  "demand_by_weekday_GW": [
+   29.42,
+   24.98,
+   30.11,
+   29.93,
+   29.3,
+   26.6,
+   26.24
+  ],
+  "gen_by_weekday_GW": [
+   27.07,
+   27.56,
+   27.78,
+   27.44,
+   26.99,
+   24.1,
+   23.8
+  ],
+  "unsold_A_pct": 33.4,
+  "unsold_A_GWh_per_year": 1243.0,
+  "unsold_A_by_weekday_pct": [
+   27,
+   85,
+   20,
+   22,
+   26,
+   26,
+   31
+  ],
+  "unsold_A_days_per_year": 111.0,
+  "unsold_A_tuesday_share_pct": 35.0,
+  "unsold_A_MW_median_on_unsold_days": 402.0,
+  "unsold_B_pct": 9.5,
+  "unsold_B_GWh_per_year": 353.0,
+  "unsold_B_by_weekday_pct": [
+   5,
+   43,
+   3,
+   3,
+   4,
+   5,
+   5
+  ],
+  "unsold_B_days_per_year": 110.0,
+  "unsold_B_tuesday_share_pct": 62.0,
+  "unsold_B_MW_median_on_unsold_days": 77.0
+ },
+ "current_system": {
+  "days": 580,
+  "surplus_day_pct": 35.7,
+  "surplus_by_weekday_pct": [
+   28,
+   89,
+   26,
+   27,
+   31,
+   24,
+   24
+  ],
+  "surplus_by_month_pct": [
+   29,
+   27,
+   37,
+   41,
+   35,
+   45,
+   31,
+   32,
+   45,
+   32,
+   43,
+   32
+  ],
+  "wf_mean_MW": 428.0,
+  "price_mean": 43.6,
+  "price_by_weekday": [
+   46.3,
+   41.6,
+   48.2,
+   45.8,
+   44.4,
+   39.0,
+   39.4
+  ],
+  "price_surplus_days": 37.4,
+  "price_other_days": 47.0,
+  "demand_by_weekday_GW": [
+   29.59,
+   26.15,
+   30.02,
+   29.84,
+   29.38,
+   26.91,
+   26.5
+  ],
+  "gen_by_weekday_GW": [
+   28.54,
+   28.94,
+   28.9,
+   28.55,
+   28.34,
+   25.31,
+   24.97
+  ],
+  "unsold_A_pct": 55.0,
+  "unsold_A_GWh_per_year": 2062.0,
+  "unsold_A_by_weekday_pct": [
+   49,
+   94,
+   41,
+   47,
+   56,
+   47,
+   51
+  ],
+  "unsold_A_days_per_year": 150.0,
+  "unsold_A_tuesday_share_pct": 24.0,
+  "unsold_A_MW_median_on_unsold_days": 585.0,
+  "unsold_B_pct": 10.9,
+  "unsold_B_GWh_per_year": 409.0,
+  "unsold_B_by_weekday_pct": [
+   7,
+   35,
+   5,
+   6,
+   7,
+   9,
+   8
+  ],
+  "unsold_B_days_per_year": 150.0,
+  "unsold_B_tuesday_share_pct": 44.0,
+  "unsold_B_MW_median_on_unsold_days": 72.0
+ },
+ "years_2020_2024": {
+  "days": 1753,
+  "surplus_day_pct": 22.4,
+  "surplus_by_weekday_pct": [
+   14,
+   79,
+   12,
+   13,
+   13,
+   12,
+   14
+  ],
+  "surplus_by_month_pct": [
+   17,
+   13,
+   15,
+   34,
+   28,
+   23,
+   32,
+   28,
+   27,
+   12,
+   14,
+   24
+  ],
+  "wf_mean_MW": 424.0,
+  "price_mean": 48.0,
+  "price_by_weekday": [
+   51.5,
+   41.0,
+   52.0,
+   52.5,
+   50.3,
+   45.6,
+   43.3
+  ],
+  "price_surplus_days": 52.2,
+  "price_other_days": 46.8,
+  "demand_by_weekday_GW": [
+   29.37,
+   24.6,
+   30.13,
+   29.96,
+   29.27,
+   26.49,
+   26.16
+  ],
+  "gen_by_weekday_GW": [
+   26.59,
+   27.11,
+   27.41,
+   27.06,
+   26.55,
+   23.7,
+   23.41
+  ],
+  "unsold_A_pct": 26.2,
+  "unsold_A_GWh_per_year": 972.0,
+  "unsold_A_by_weekday_pct": [
+   19,
+   81,
+   13,
+   13,
+   16,
+   19,
+   23
+  ],
+  "unsold_A_days_per_year": 98.0,
+  "unsold_A_tuesday_share_pct": 43.0,
+  "unsold_A_MW_median_on_unsold_days": 321.0,
+  "unsold_B_pct": 9.0,
+  "unsold_B_GWh_per_year": 334.0,
+  "unsold_B_by_weekday_pct": [
+   4,
+   45,
+   2,
+   3,
+   3,
+   3,
+   4
+  ],
+  "unsold_B_days_per_year": 97.0,
+  "unsold_B_tuesday_share_pct": 70.0,
+  "unsold_B_MW_median_on_unsold_days": 79.0
+ },
+ "unsold_A_by_year_pct": {
+  "2020": 29.3,
+  "2021": 23.4,
+  "2022": 37.4,
+  "2023": 20.8,
+  "2024": 18.8,
+  "2025": 55.7,
+  "2026": 53.9
+ },
+ "unsold_B_by_year_pct": {
+  "2020": 11.8,
+  "2021": 10.0,
+  "2022": 12.9,
+  "2023": 6.0,
+  "2024": 3.7,
+  "2025": 11.2,
+  "2026": 10.6
+ },
+ "surplus_by_year_pct": {
+  "2020": 28,
+  "2021": 20,
+  "2022": 42,
+  "2023": 12,
+  "2024": 11,
+  "2025": 35,
+  "2026": 36
+ },
+ "offshore_by_year_MW": {
+  "2020": 3099.0,
+  "2021": 2892.0,
+  "2022": 3048.0,
+  "2023": 2971.0,
+  "2024": 3002.0,
+  "2025": 5791.0,
+  "2026": 5463.0
+ },
+ "gap_by_year_MW": {
+  "2020": 750.0,
+  "2021": 1315.0,
+  "2022": 699.0,
+  "2023": 3066.0,
+  "2024": 4302.0,
+  "2025": 749.0,
+  "2026": 617.0
+ },
+ "wf_peak_MW": 1125.0,
+ "wf_by_month_MW": {
+  "1": 594.0,
+  "2": 675.0,
+  "3": 466.0,
+  "4": 319.0,
+  "5": 275.0,
+  "6": 315.0,
+  "7": 251.0,
+  "8": 298.0,
+  "9": 393.0,
+  "10": 527.0,
+  "11": 496.0,
+  "12": 538.0
+ },
+ "wf_longest_below_10pct_all": [
+  21,
+  "2023-05-28",
+  "2023-06-17"
+ ],
+ "wf_longest_below_10pct_current": [
+  11,
+  "2026-07-12",
+  "2026-07-22"
+ ],
+ "longest_no_unsold_A_current": [
+  19,
+  "2025-07-16",
+  "2025-08-03"
+ ],
+ "hydrogen_value_GBP_per_MWh_at_9_5": 170.0
+}

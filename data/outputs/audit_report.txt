@@ -1,0 +1,76 @@
+=== 1. Demand time stamps
+time-of-day values: {'00:00:00Z': 2451}  recordType: ['VD']
+
+=== 2. Coverage, duplicates and gaps
+fuel       2020-01-01 to 2026-09-17  days 2422  duplicates 0  missing 30  gap runs 19  longest gap 3 days
+total      2020-01-01 to 2026-09-17  days 2422  duplicates 0  missing 30  gap runs 19  longest gap 3 days
+demand     2020-01-01 to 2026-09-17  days 2451  duplicates 0  missing 1  gap runs 1  longest gap 1 days
+wind farm  2020-01-01 to 2026-09-18  days 2453  duplicates 0  missing 0  gap runs 0  longest gap 0 days
+price      2020-01-01 to 2026-09-17  days 2422  duplicates 0  missing 30  gap runs 15  longest gap 4 days
+
+=== 3. Fuel file structure
+fuels: ['Biomass', 'Fossil Gas', 'Fossil Hard coal', 'Fossil Oil', 'Hydro Pumped Storage', 'Hydro Run-of-river and poundage', 'Nuclear', 'Other', 'Solar', 'Wind Offshore', 'Wind Onshore']
+missing fuel cells: 0  negative values: 0
+total minus sum of fuels, max abs: 0.0
+yearly mean MW by fuel:
+ date                                2020     2021     2022    2023    2024    2025    2026
+psrType                                                                                   
+Biomass                           2044.0   2155.0   1506.0  1444.0  2057.0  2223.0  1993.0
+Fossil Gas                       10752.0  12232.0  11140.0  9382.0  7882.0  8352.0  7028.0
+Fossil Hard coal                   499.0    564.0    382.0   300.0   162.0     0.0     0.0
+Fossil Oil                           0.0      0.0      0.0     0.0     0.0     0.0     0.0
+Hydro Pumped Storage               174.0    212.0    183.0   189.0   226.0   156.0   179.0
+Hydro Run-of-river and poundage    485.0    366.0    327.0   343.0   382.0   367.0   338.0
+Nuclear                           5381.0   4952.0   4525.0  4076.0  4225.0  3726.0  3420.0
+Other                              167.0    210.0    249.0   277.0   365.0   519.0   627.0
+Solar                             1286.0   1188.0   1178.0  1322.0  1431.0  1962.0  2778.0
+Wind Offshore                     3080.0   2888.0   3029.0  2971.0  3002.0  5791.0  5463.0
+Wind Onshore                      2975.0   2793.0   3476.0  2953.0  3105.0  3813.0  4007.0
+last day with coal above 50 MW: 2024-09-30
+
+=== 4. Day alignment (correlation of weekly patterns at lags -2..+2)
+demand vs total generation   {-2: np.float64(-0.3), -1: np.float64(0.046), 0: np.float64(0.39), 1: np.float64(0.119), 2: np.float64(0.141)}  strongest at lag 0
+demand vs price              {-2: np.float64(-0.071), -1: np.float64(-0.051), 0: np.float64(0.388), 1: np.float64(-0.019), 2: np.float64(-0.028)}  strongest at lag 0
+wind farm vs UK wind         {-2: np.float64(-0.263), -1: np.float64(0.126), 0: np.float64(0.705), 1: np.float64(0.15), 2: np.float64(-0.257)}  strongest at lag 0
+UK wind vs price             {-2: np.float64(0.113), -1: np.float64(-0.095), 0: np.float64(-0.379), 1: np.float64(-0.058), 2: np.float64(0.156)}  strongest at lag 0
+mean by weekday (Mon=0):
+                   0        1        2        3        4        5        6
+demand      29426.0  24974.0  30150.0  29984.0  29330.0  26627.0  26277.0
+generation  26104.0  26693.0  26938.0  26690.0  26251.0  23420.0  22974.0
+price          52.0     42.0     53.0     52.0     50.0     45.0     43.0
+
+=== 5. Outliers
+days where non-wind, non-solar generation < 30% of its yearly median: 112
+   2022-10-16 to 2022-10-17 (2 days)  gas 184  nuclear 214  biomass 74  wind 9796  solar 1252
+   2022-11-20 to 2022-11-21 (2 days)  gas 0  nuclear 0  biomass 0  wind 6833  solar 377
+   2022-12-01 to 2023-01-11 (42 days)  gas 0  nuclear 0  biomass 0  wind 8791  solar 315
+   2023-04-23 to 2023-05-03 (11 days)  gas 174  nuclear 157  biomass 55  wind 2940  solar 1729
+   2024-02-08 to 2024-02-19 (12 days)  gas 0  nuclear 0  biomass 0  wind 10347  solar 662
+   2025-03-08 to 2025-03-12 (5 days)  gas 192  nuclear 120  biomass 38  wind 9149  solar 1798
+   2025-03-21 to 2025-03-31 (11 days)  gas 19  nuclear 21  biomass 3  wind 10228  solar 2158
+   2026-06-30 to 2026-07-01 (2 days)  gas 1177  nuclear 344  biomass 205  wind 3620  solar 3452
+   2026-07-10 to 2026-08-03 (25 days)  gas 0  nuclear 0  biomass 0  wind 5378  solar 4528
+   each fuel's level in those days as a share of its normal mean: {'Biomass': 0.006, 'Fossil Gas': 0.005, 'Fossil Hard coal': 0.0, 'Fossil Oil': nan, 'Hydro Pumped Storage': 0.004, 'Hydro Run-of-river and poundage': 0.008, 'Nuclear': 0.008, 'Other': 0.01}
+single-day spikes by fuel (|robust z| > 8, outside the spells):
+   Biomass                          2 days, e.g. 2020-11-21 (1077), 2023-01-14 (498)
+   Fossil Hard coal                 17 days, e.g. 2020-09-01 (913), 2020-09-14 (612), 2020-09-15 (1603), 2020-09-21 (971)
+   Hydro Run-of-river and poundage  3 days, e.g. 2020-05-25 (588), 2020-05-26 (536), 2025-03-07 (694)
+   Nuclear                          290 days, e.g. 2020-01-30 (6956), 2020-02-13 (5226), 2020-02-20 (5811), 2020-03-22 (4313)
+   Other                            2 days, e.g. 2025-01-20 (1127), 2026-09-17 (167)
+demand days far from their 31-day median: {'2022-08-02': 636}
+demand range excluding those: 19241 to 42031
+
+=== 6. Wind farm
+peak 1125.0 MW, mean 424.6 MW, capacity factor 0.377
+days at exactly 0: 10  days at the 1125 MW cap: 29  days below 10% of peak: 573
+longest run below 10% of peak: 21 days, 2023-05-28 to 2023-06-17
+corr with UK wind: 0.691  share of UK wind (mean): 0.056
+
+=== 7. Price
+ratio of the MW-day column to the MWh column: [24. nan]
+negative days: {'2020-05-22': -5.1, '2020-06-28': -6.3, '2021-05-04': -4.6, '2023-04-11': -6.6, '2023-12-26': -3.3, '2024-01-02': -8.5, '2025-06-03': -1.0, '2025-08-05': -0.4, '2025-09-16': -1.2}
+top 5 days: {'2021-09-09': 333.8, '2022-08-26': 299.7, '2022-08-25': 257.1, '2022-08-27': 247.0, '2022-08-24': 240.6}
+mean by year: {2020: 16.1, 2021: 54.7, 2022: 95.2, 2023: 45.4, 2024: 35.0, 2025: 39.6, 2026: 50.4}
+
+=== 8. Generation against demand
+demand minus generation, mean by year (clean days): {2020: 701.0, 2021: 1261.0, 2022: 653.0, 2023: 3090.0, 2024: 4367.0, 2025: 759.0, 2026: 654.0}
