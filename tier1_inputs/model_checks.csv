@@ -1,0 +1,19 @@
+case,electrolyser_MW,battery_MWh,power_income_GBPm_per_year,hydrogen_income_GBPm_per_year,total_income_GBPm_per_year,gain_over_no_investment_GBPm_per_year,power_sold_GWh_per_year,hydrogen_tonnes_per_year,electrolyser_load_pct,electrolyser_days_off_per_year,wasted_GWh_per_year
+last in line (base case),0,0,76.28,0.0,76.28,0.0,1690.4,0,,,2061.9
+last in line (base case),20,0,71.61,28.93,100.54,24.27,1591.6,3046,97.1,5.7,1990.4
+last in line (base case),50,0,65.25,69.52,134.78,58.5,1457.0,7318,93.3,10.7,1886.2
+last in line (base case),100,0,55.59,132.25,187.84,111.56,1251.6,13921,88.8,18.9,1722.5
+last in line (base case),200,0,39.81,240.85,280.66,204.38,912.8,25352,80.8,37.2,1422.2
+last in line (base case),400,0,20.24,400.85,421.09,344.81,478.4,42195,67.3,57.3,915.1
+last in line (base case),600,0,12.29,501.61,513.9,437.62,285.6,52801,56.1,76.2,515.1
+last in line (base case),800,0,9.84,562.49,572.33,496.05,213.4,59209,47.2,98.9,229.0
+last in line (base case),1125,0,11.91,584.91,596.82,520.54,241.4,61569,34.9,130.4,69.2
+shared cut (sensitivity),0,0,134.37,0.0,134.37,0.0,3343.3,0,,,409.0
+shared cut (sensitivity),20,0,129.35,28.93,158.28,23.91,3236.6,3046,97.1,5.7,345.4
+shared cut (sensitivity),50,0,121.79,69.52,191.32,56.94,3073.8,7318,93.3,10.7,269.4
+shared cut (sensitivity),100,0,109.27,132.25,241.52,107.15,2796.3,13921,88.8,18.9,177.7
+shared cut (sensitivity),200,0,85.97,240.85,326.82,192.44,2258.8,25352,80.8,37.2,76.3
+shared cut (sensitivity),400,0,50.56,400.85,451.42,317.04,1385.3,42195,67.3,57.3,8.3
+shared cut (sensitivity),600,0,29.17,501.61,530.78,396.4,796.3,52801,56.1,76.2,4.4
+shared cut (sensitivity),800,0,17.17,562.49,579.66,445.28,434.7,59209,47.2,98.9,7.8
+shared cut (sensitivity),1125,0,14.25,584.91,599.16,464.79,296.6,61569,34.9,130.4,14.0

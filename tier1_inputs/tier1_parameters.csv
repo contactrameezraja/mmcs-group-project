@@ -1,0 +1,22 @@
+parameter,value,unit,source
+farm_peak_MW,1125,MW,wind_farm_generation.csv
+battery_duration_hours,2,hours,Brief (a 50 MW battery stores 100 MWh)
+battery_round_trip_efficiency,0.9,fraction,Brief
+battery_min_state_of_charge,0.2,fraction of size,Brief
+battery_max_state_of_charge,0.8,fraction of size,Brief
+battery_build_cost_EUR_per_MWh,288000,EUR per MWh of storage,Brief (EUR 0.288m per MWh)
+electrolyser_min_load,0.2,fraction of size,Brief
+electrolyser_max_load,1,fraction of size,Brief
+electrolyser_kWh_per_kg,55.9,kWh of electricity per kg of hydrogen,Brief
+electrolyser_reference_size_MW,20,MW,Brief (ITM Power POSEIDON)
+hydrogen_price_GBP_per_kg,9.5,GBP per kg,"Brief core case, close to the UK HAR1 average strike price"
+hydrogen_value_GBP_per_MWh,169.946,GBP per MWh of electricity used,hydrogen price x 1000 / kWh per kg
+days_in_input,580,days,tier1_input.csv
+days_per_year,365.25,days,Multiply totals by days_per_year / days_in_input to get a year
+electrolyser_build_cost_GBP_per_MW,,GBP per MW,To research
+electrolyser_running_cost_pct_per_year,,% of build cost per year,To research
+electrolyser_life_years,,years,To research
+battery_running_cost_pct_per_year,,% of build cost per year,To research
+battery_life_years,,years,To research
+EUR_to_GBP,,GBP per EUR,To research
+discount_rate,,fraction per year,To agree as a team
