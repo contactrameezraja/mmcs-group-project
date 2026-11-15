@@ -1,0 +1,44 @@
+parameter,value,unit,source
+farm_peak_MW,1125.0,MW,wind_farm_generation.csv
+battery_duration_hours,2.0,hours,Brief (a 50 MW battery stores 100 MWh)
+battery_round_trip_efficiency,0.9,fraction,Brief
+battery_min_state_of_charge,0.2,fraction of size,Brief
+battery_max_state_of_charge,0.8,fraction of size,Brief
+battery_build_cost_EUR_per_MWh,288000.0,EUR per MWh of storage,Brief (EUR 0.288m per MWh)
+electrolyser_min_load,0.2,fraction of size,Brief
+electrolyser_max_load,1.0,fraction of size,Brief
+electrolyser_kWh_per_kg,55.9,kWh of electricity per kg of hydrogen,Brief
+electrolyser_reference_size_MW,20.0,MW,Brief (ITM Power POSEIDON)
+hydrogen_price_GBP_per_kg,9.5,GBP per kg,"Brief core case, close to the UK HAR1 average strike price"
+hydrogen_value_GBP_per_MWh,169.946,GBP per MWh of electricity used,hydrogen price x 1000 / kWh per kg
+days_in_input,580.0,days,tier1_input.csv
+days_per_year,365.25,days,Multiply totals by days_per_year / days_in_input to get a year
+electrolyser_build_cost_GBP_per_MW,,GBP per MW,To research
+electrolyser_running_cost_pct_per_year,,% of build cost per year,To research
+electrolyser_life_years,,years,To research
+battery_running_cost_pct_per_year,,% of build cost per year,To research
+battery_life_years,,years,To research
+EUR_to_GBP,,GBP per EUR,To research
+discount_rate,,fraction per year,To agree as a team
+electrolyser_capex_GBP_per_kW,2010,£/kW,"NESO LCOH data portal, PEM build 2025 (low 1100, high 2500 from IEA range)"
+electrolyser_fixed_opex_pct_capex,2.75,% of capex per year,NESO
+electrolyser_lifetime_years,25,years,"NESO (low 20, high 30)"
+battery_capex_GBP_per_MWh,245000,£/MWh,"Brief €288k/MWh at 0.85 £/€ (low 95000 Ember 2025, high 290000)"
+battery_fixed_opex_pct_capex,2.5,% of capex per year,Team assumption
+battery_lifetime_years,15,years,"Team assumption (low 10, high 20)"
+discount_rate,0.08,fraction,"Commercial WACC (low 0.03 Green Book, high 0.12)"
+crf_electrolyser,0.09368,per year,"r(1+r)^n/((1+r)^n-1), r=0.08, n=25"
+crf_battery,0.11683,per year,"r=0.08, n=15"
+annual_cost_electrolyser_GBP_per_MW,243569,£/MW/year,capex x (CRF + fixed opex)
+annual_cost_battery_GBP_per_MWh,34748,£/MWh/year,capex x (CRF + fixed opex)
+hydrogen_price_central_GBP_per_kg,9.5,£/kg,"Brief, HAR1 strike price £241/MWh"
+hydrogen_price_low_GBP_per_kg,4.0,£/kg,RenewableUK target below £100/MWh
+hydrogen_price_high_GBP_per_kg,12.0,£/kg,Upper bound for sensitivity
+hydrogen_value_central_GBP_per_MWh,169.9,£/MWh electricity,9.5 x 1000 / 55.9
+electrolyser_min_load_brief,0.2,fraction of capacity,Brief
+electrolyser_min_load_industry,0.6,fraction of capacity,"Kit meeting, typical operating floor"
+efficiency_bin_20_40_pct_load,0.8,relative H2 yield,"Piecewise linear bin, to confirm"
+efficiency_bin_40_60_pct_load,0.9,relative H2 yield,"Piecewise linear bin, to confirm"
+efficiency_bin_60_100_pct_load,1.0,relative H2 yield,"Piecewise linear bin, to confirm"
+price_correction_factor,2.0,multiplier,Project prices are the mean of APX and a dead N2EX feed (ratio 0.494)
+real_price_source,"Elexon Insights API, market index (APX, volume weighted)",,elexon/pull_elexon_prices.py

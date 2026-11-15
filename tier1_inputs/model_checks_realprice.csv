@@ -1,0 +1,8 @@
+electrolyser_MW,power_income_GBPm_per_year,hydrogen_income_GBPm_per_year,total_income_GBPm_per_year,hydrogen_tonnes_per_year,days_hydrogen_beats_selling_pct,wasted_GWh_per_year
+0,153.68,0.0,153.68,0,98.8,2060.5
+20,144.51,28.71,173.22,3022,98.8,1989.1
+50,132.05,69.01,201.05,7264,98.8,1884.9
+100,113.17,131.23,244.4,13814,98.8,1721.3
+200,82.57,238.82,321.39,25139,98.8,1421.3
+400,45.05,397.3,442.35,41821,98.8,914.5
+800,23.78,559.01,582.79,58844,98.8,228.9
