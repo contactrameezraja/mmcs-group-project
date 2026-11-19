@@ -1,0 +1,13 @@
+# Licence file: each person creates their own (see README, section 2)
+*.xpr
+
+# Elexon download cache and the large raw half-hourly file (re-created by pull_elexon_prices.py)
+cache/
+elexon_mid_halfhourly.csv
+
+# Python and Jupyter clutter
+__pycache__/
+.ipynb_checkpoints/
+
+# Downloaded duplicates, e.g. "tier2b (1).py"
+* (1).*
