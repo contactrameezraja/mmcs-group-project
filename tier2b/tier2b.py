@@ -28,7 +28,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import xpress as xp
-xp.init(r"C:\Users\mason\Downloads\MMCS Tier 2b\xpauth_server.xpr")
+LICENCE = DATA_DIR / "xpauth_server.xpr"
 MAX = getattr(getattr(xp, "ObjSense", None), "MAXIMIZE", None) or xp.maximize   # Xpress 9 and 10
 
 

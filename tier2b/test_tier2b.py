@@ -5,7 +5,7 @@ import time
 import numpy as np
 import pandas as pd
 import xpress as xp
-xp.init(r"C:\Users\mason\Downloads\MMCS Tier 2b\xpauth_server.xpr")
+LICENCE = DATA_DIR / "xpauth_server.xpr"
 import tier2b as t2
 
 # --- build_tier1, copied verbatim from tier1_model.ipynb, for check 1 ---------------------------
