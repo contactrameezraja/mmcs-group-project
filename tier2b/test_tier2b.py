@@ -5,20 +5,52 @@ import time
 import numpy as np
 import pandas as pd
 import xpress as xp
-LICENCE = DATA_DIR / "xpauth_server.xpr"
 import tier2b as t2
 
-# --- build_tier1, copied verbatim from tier1_model.ipynb, for check 1 ---------------------------
-def build_tier1(d, P, avail=None, h2_cap_kg=None, relax_u=False):
+# --- build_tier1 from the Tier 1 notebook (20 MW modules, one-cycle battery limit (4b)), for check 1 ---
+def build_tier1(d, P):
+    W, p = d["W"].to_numpy(), d["p"].to_numpy()
+    n = len(d); N = 365 / n
+    a, eta, lam, alpha, mu = P["usable"], P["eta"], P["lam"], P["alpha"], P["E_unit"]
+    K_max = int(P["E_max"] // mu)
+    C_S, C_E = t2.annual_costs(P)
+    m = xp.problem("tier1"); m.controls.outputlog = 0; m.controls.miprelstop = 1e-8
+    S = m.addVariable(lb=0, name="S")
+    K = m.addVariable(lb=0, ub=K_max, vartype=xp.integer, name="K")
+    E = m.addVariable(lb=0, ub=mu * K_max, name="E")
+    s = m.addVariables(n, lb=0, name="s"); ch = m.addVariables(n, lb=0, name="ch"); dis = m.addVariables(n, lb=0, name="dis")
+    h = m.addVariables(n, lb=0, name="h")
+    k = m.addVariables(n, lb=0, ub=K_max, vartype=xp.integer, name="k")
+    soc = m.addVariables(n, lb=0, name="soc")
+    m.addConstraint(s[t] + ch[t] + h[t] <= W[t] for t in range(n))                      # (1)
+    R = d["R"].to_numpy()
+    m.addConstraint(s[t] + dis[t] <= R[t] for t in range(n))                            # (1c)
+    lo, hi, soc0 = (1 - a) / 2, (1 + a) / 2, 0.5
+    m.addConstraint(soc[0] == soc0 * S + ch[0] - (1 / eta) * dis[0])                    # (2)
+    m.addConstraint(soc[t] == soc[t - 1] + ch[t] - (1 / eta) * dis[t] for t in range(1, n))
+    m.addConstraint(soc[t] >= lo * S for t in range(n)); m.addConstraint(soc[t] <= hi * S for t in range(n))
+    m.addConstraint(soc[n - 1] >= soc0 * S)                                             # (4)
+    m.addConstraint(ch[t] <= a * S for t in range(n))                                   # (4b)
+    m.addConstraint(dis[t] <= eta * a * S for t in range(n))
+    m.addConstraint(h[t] <= 24 * alpha * mu * k[t] for t in range(n))                   # (5)
+    m.addConstraint(h[t] >= 24 * lam * mu * k[t] for t in range(n))                     # (6)
+    m.addConstraint(k[t] <= K for t in range(n))                                        # (7)
+    m.addConstraint(E == mu * K)                                                        # (8)
+    m.setObjective(N * (xp.Dot(p, s) + xp.Dot(p, dis) + t2.rho(P) * (P["v"] - P["o_H"]) * xp.Sum(h))
+                   - C_S * S - C_E * E, sense=t2.MAX)
+    return m, dict(S=S, E=E)
+
+
+# --- the earlier single-block version (one on/off binary), for check 1b -------------------------
+def build_tier1_single(d, P):
     W, p = d["W"].to_numpy(), d["p"].to_numpy()
     n = len(d); N = 365 / n
     a, eta, lam, alpha, E_max = P["usable"], P["eta"], P["lam"], P["alpha"], P["E_max"]
     C_S, C_E = t2.annual_costs(P)
-    m = xp.problem("tier1"); m.controls.outputlog = 0; m.controls.miprelstop = 1e-8
+    m = xp.problem("tier1s"); m.controls.outputlog = 0; m.controls.miprelstop = 1e-8
     S = m.addVariable(lb=0, name="S"); E = m.addVariable(lb=0, ub=E_max, name="E")
     s = m.addVariables(n, lb=0, name="s"); ch = m.addVariables(n, lb=0, name="ch"); dis = m.addVariables(n, lb=0, name="dis")
-    h = m.addVariables(n, lb=0, name="h")
-    u = m.addVariables(n, lb=0, ub=1, name="u") if relax_u else m.addVariables(n, vartype=xp.binary, name="u")
+    h = m.addVariables(n, lb=0, name="h"); u = m.addVariables(n, vartype=xp.binary, name="u")
     soc = m.addVariables(n, lb=0, name="soc")
     m.addConstraint(s[t] + ch[t] + h[t] <= W[t] for t in range(n))
     R = d["R"].to_numpy()
@@ -28,11 +60,12 @@ def build_tier1(d, P, avail=None, h2_cap_kg=None, relax_u=False):
     m.addConstraint(soc[t] == soc[t - 1] + ch[t] - (1 / eta) * dis[t] for t in range(1, n))
     m.addConstraint(soc[t] >= lo * S for t in range(n)); m.addConstraint(soc[t] <= hi * S for t in range(n))
     m.addConstraint(soc[n - 1] >= soc0 * S)
+    m.addConstraint(ch[t] <= a * S for t in range(n)); m.addConstraint(dis[t] <= eta * a * S for t in range(n))
     m.addConstraint(h[t] <= 24 * alpha * E for t in range(n))
     m.addConstraint(h[t] >= 24 * lam * E - 24 * lam * E_max * (1 - u[t]) for t in range(n))
     m.addConstraint(h[t] <= min(W[t], 24 * alpha * E_max) * u[t] for t in range(n))
     m.setObjective(N * (xp.Dot(p, s) + xp.Dot(p, dis) + t2.rho(P) * (P["v"] - P["o_H"]) * xp.Sum(h))
-                   - C_S * S - C_E * E, sense=xp.maximize)
+                   - C_S * S - C_E * E, sense=t2.MAX)
     return m, dict(S=S, E=E)
 
 
@@ -62,6 +95,20 @@ if __name__ == "__main__":
     check("1. build_chrono = build_tier1 (objective £/yr)", z2, z1)
     check("1. same electrolyser size (MW)", m2.getSolution(x2["E"]), m1.getSolution(x1["E"]), 1e-3)
     E_star = m2.getSolution(x2["E"])
+    assert abs(E_star / 20 - round(E_star / 20)) < 1e-6, "E* is not a whole number of 20 MW modules"
+    print(f"   E* = {E_star:.0f} MW = {E_star / 20:.0f} modules of 20 MW")
+
+    # 1b. E_unit=None reproduces the earlier single-block (binary on/off) model
+    Ps = t2.params(E_unit=None)
+    m1s, _ = build_tier1_single(d, Ps); m2s, _ = t2.build_chrono(d, Ps)
+    check("1b. single-block option = earlier Tier 1 (objective £/yr)", t2.solve(m2s), t2.solve(m1s))
+
+    # 1c. a size that is not a whole number of modules is refused
+    try:
+        t2.build_chrono(d, P, size=False, S=0, E=810.0)
+        raise AssertionError("E = 810 MW should be refused")
+    except ValueError:
+        print("[PASS] 1c. E = 810 MW (not 20 MW modules) is refused")
 
     # 2. Contract of 0 kg/day, spot price = v, no tank: identical again
     P0 = t2.params(D_H=0.0, v_spot=P["v"], K_max=0.0)

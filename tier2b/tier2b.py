@@ -21,14 +21,15 @@ rolling horizon or perfect foresight changes nothing. A firm daily delivery plus
 makes yesterday's decision matter today - and it is how hydrogen is actually sold (HAR1 pays a
 strike price on contracted volumes delivered to an offtaker).
 
-With contract D_H = None, c_start = 0 and dt = 24, build_chrono is exactly build_tier1.
+With contract D_H = None, c_start = 0 and dt = 24, build_chrono is exactly build_tier1 (the Tier 1
+notebook's version with 20 MW modules and the one-cycle-a-day battery limit (4b)).
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 import xpress as xp
-LICENCE = DATA_DIR / "xpauth_server.xpr"
+
 MAX = getattr(getattr(xp, "ObjSense", None), "MAXIMIZE", None) or xp.maximize   # Xpress 9 and 10
 
 
@@ -38,6 +39,8 @@ MAX = getattr(getattr(xp, "ObjSense", None), "MAXIMIZE", None) or xp.maximize   
 P = dict(
     usable=0.6, eta=0.9, kappa_B_eur=288_000.0, D=2.0, f_B=0.025, n_B=15,
     lam=0.2, kwh_per_kg=55.9, E_max=1125.0, alpha=0.95,
+    E_unit=20.0,      # electrolyser built and run in whole 20 MW modules (ITM POSEIDON), as in Tier 1.
+                      # None = one block with a single on/off binary (the earlier Tier 2B formulation)
     kappa_E=2_010_000.0, f_E=0.0275, n_E=25, o_H=0.12,
     last_in_line=True, v=9.5, fx=0.85, r=0.08,
 )
@@ -160,7 +163,8 @@ def build_chrono(d, P, size=True, S=None, E=None, K=None, state0=None, target=No
 
     size=True  : S, E, K are decisions (pass a number to fix one of them).
     size=False : S, E, K are all fixed at the values given; only operation is optimised.
-    state0     : dict(soc=MWh, inv=kg, u=0/1) at the start. None = fill0 of the asset, electrolyser off.
+    state0     : dict(soc=MWh, inv=kg, k=modules running / u=0/1) at the start. None = fill0, electrolyser off.
+    Sizes: E must be a whole number of P["E_unit"] MW modules when E_unit is set (default 20 MW).
     terminal   : 'cyclic' - end at least as full as target (default: fill0), as in Tier 1 (4);
                  'value'  - no end condition, stored energy credited at w_B £/MWh and w_H £/kg.
     annualise  : True  - objective is £/yr: 365/days x operating value - annual capital costs (Tier 1);
@@ -190,15 +194,33 @@ def build_chrono(d, P, size=True, S=None, E=None, K=None, state0=None, target=No
             return m.addVariable(lb=val, ub=val, name=name)
         return m.addVariable(lb=0, ub=ub if ub is not None else xp.infinity, name=name)
 
+    mu = P.get("E_unit")
     Sv = cap(S, None, "S")
-    Ev = cap(E, E_max, "E")
     Kv = cap(K if contract else 0.0, P["K_max"], "K")
+    if mu:
+        # (8) electrolyser = whole number of mu-MW modules
+        K_mod = int(E_max // mu)
+        if E is not None:
+            n_mod = E / mu
+            if abs(n_mod - round(n_mod)) > 1e-6:
+                raise ValueError(f"E = {E} MW is not a whole number of {mu:g} MW modules")
+            Mv = m.addVariable(lb=round(n_mod), ub=round(n_mod), vartype=xp.integer, name="modules")
+        else:
+            Mv = m.addVariable(lb=0, ub=K_mod, vartype=xp.integer, name="modules")
+        Ev = m.addVariable(lb=0, ub=mu * K_mod, name="E")
+        m.addConstraint(Ev == mu * Mv)
+    else:
+        Ev = cap(E, E_max, "E")
 
     s = m.addVariables(n, lb=0, name="s")
     ch = m.addVariables(n, lb=0, name="ch")
     dis = m.addVariables(n, lb=0, name="dis")
     h = m.addVariables(n, lb=0, name="h")
-    u = m.addVariables(n, lb=0, ub=1, name="u") if relax_u else m.addVariables(n, vartype=xp.binary, name="u")
+    if mu:   # modules running in each period (integer); relax_u makes it continuous
+        on = (m.addVariables(n, lb=0, ub=K_mod, name="k") if relax_u
+              else m.addVariables(n, lb=0, ub=K_mod, vartype=xp.integer, name="k"))
+    else:    # single block: on/off binary
+        on = m.addVariables(n, lb=0, ub=1, name="u") if relax_u else m.addVariables(n, vartype=xp.binary, name="u")
     soc = m.addVariables(n, lb=0, name="soc")
 
     fill0 = P["fill0"]
@@ -222,24 +244,47 @@ def build_chrono(d, P, size=True, S=None, E=None, K=None, state0=None, target=No
     if dt < 24:
         m.addConstraint(ch[t] <= dt / P["D"] * Sv for t in range(n))
         m.addConstraint(dis[t] <= dt / P["D"] * Sv for t in range(n))
-    # (5)-(7) electrolyser: availability, minimum load when on, off otherwise
-    m.addConstraint(h[t] <= dt * alpha * Ev for t in range(n))
-    m.addConstraint(h[t] >= dt * lam * Ev - dt * lam * E_max * (1 - u[t]) for t in range(n))
-    m.addConstraint(h[t] <= min(W[t], dt * alpha * E_max) * u[t] for t in range(n))
+    else:
+        # (4b) at most one full cycle a day: 0.6 S in, 0.54 S out (as Tier 1)
+        m.addConstraint(ch[t] <= a * Sv for t in range(n))
+        m.addConstraint(dis[t] <= eta * a * Sv for t in range(n))
+    if mu:
+        # (5)-(7) modules: each running module between lam and alpha of its capacity; no more running than built
+        m.addConstraint(h[t] <= dt * alpha * mu * on[t] for t in range(n))
+        m.addConstraint(h[t] >= dt * lam * mu * on[t] for t in range(n))
+        m.addConstraint(on[t] <= Mv for t in range(n))
+    else:
+        # (5)-(7) single block: availability, minimum load when on, off otherwise
+        m.addConstraint(h[t] <= dt * alpha * Ev for t in range(n))
+        m.addConstraint(h[t] >= dt * lam * Ev - dt * lam * E_max * (1 - on[t]) for t in range(n))
+        m.addConstraint(h[t] <= min(W[t], dt * alpha * E_max) * on[t] for t in range(n))
 
     obj_op = xp.Dot(p, s) + xp.Dot(p, dis) - r_kg * P["o_H"] * xp.Sum(h)
-    x = dict(S=Sv, E=Ev, K=Kv, s=s, ch=ch, dis=dis, h=h, u=u, soc=soc)
+    x = dict(S=Sv, E=Ev, K=Kv, s=s, ch=ch, dis=dis, h=h, soc=soc, mu=mu)
+    x["k" if mu else "u"] = on
+    if mu:
+        x["modules"] = Mv
 
-    # (14) start-up cost: z_t = 1 when the electrolyser switches on; w_t = E z_t (linearised, E <= E_max)
+    # (14) start-up cost, £ per MW started.
+    #   modules: z_t >= k_t - k_{t-1} modules started, cost c_start * mu * z_t (linear)
+    #   single block: z_t = 1 when it switches on; w_t = E z_t linearised (E <= E_max)
     if P["c_start"] > 0:
-        z = m.addVariables(n, lb=0, ub=1, name="z")
-        wz = m.addVariables(n, lb=0, name="wz")
-        u_in = st.get("u", 0)
-        m.addConstraint(z[0] >= u[0] - u_in)
-        m.addConstraint(z[t] >= u[t] - u[t - 1] for t in range(1, n))
-        m.addConstraint(wz[t] >= Ev - E_max * (1 - z[t]) for t in range(n))
-        obj_op = obj_op - P["c_start"] * xp.Sum(wz)
-        x.update(z=z, wz=wz)
+        z = m.addVariables(n, lb=0, name="z")
+        if mu:
+            k_in = st.get("k", 0)
+            m.addConstraint(z[0] >= on[0] - k_in)
+            m.addConstraint(z[t] >= on[t] - on[t - 1] for t in range(1, n))
+            obj_op = obj_op - P["c_start"] * mu * xp.Sum(z)
+        else:
+            wz = m.addVariables(n, lb=0, name="wz")
+            u_in = st.get("u", 0)
+            m.addConstraint(z[t] <= 1 for t in range(n))
+            m.addConstraint(z[0] >= on[0] - u_in)
+            m.addConstraint(z[t] >= on[t] - on[t - 1] for t in range(1, n))
+            m.addConstraint(wz[t] >= Ev - E_max * (1 - z[t]) for t in range(n))
+            obj_op = obj_op - P["c_start"] * xp.Sum(wz)
+            x["wz"] = wz
+        x["z"] = z
 
     if not contract:
         # Tier 1: every kg sold at v on the day it is made
@@ -299,9 +344,12 @@ def solve(m):
 def extract(d, m, x, P):
     """One row per period: decisions, curtailment and the cash each period earns (actual £)."""
     ops = d.copy()
-    for k in ("s", "ch", "dis", "h", "u", "soc", "inv", "q", "sf", "y", "z"):
+    for k in ("s", "ch", "dis", "h", "u", "k", "soc", "inv", "q", "sf", "y", "z"):
         if k in x:
             ops[k] = np.asarray(m.getSolution(x[k]), dtype=float)
+    if "k" in ops:                                  # modules running; u = 1 when any module runs
+        ops["k"] = ops["k"].round()
+        ops["u"] = (ops["k"] > 0).astype(float)
     ops["h"] = ops["h"].clip(lower=0)
     ops["curtailed"] = (ops["W"] - ops["s"] - ops["ch"] - ops["h"]).clip(lower=0)
     ops["kg"] = rho(P) * ops["h"]
@@ -313,7 +361,8 @@ def extract(d, m, x, P):
         ops["cash_h2"] = P["v"] * ops["kg"]
     ops["cash_h2"] -= P["o_H"] * ops["kg"]
     if "z" in ops:
-        ops["cash_h2"] -= P["c_start"] * m.getSolution(x["E"]) * ops["z"]
+        per_start = x["mu"] if x.get("mu") else m.getSolution(x["E"])
+        ops["cash_h2"] -= P["c_start"] * per_start * ops["z"]
     ops["cash"] = ops["cash_elec"] + ops["cash_h2"]
     sizes = {k: float(m.getSolution(x[k])) for k in ("S", "E", "K")}
     return ops, sizes
@@ -366,7 +415,7 @@ def operate_rolling(d, P, S, E, K=0.0, H=7, forecast="perfect", w_B=None, w_H=No
     n_days = len(d) // ppd
     w_B = float(d["p"].mean()) * P["eta"] if w_B is None else w_B
     w_H = P["v_spot"] if w_H is None else w_H
-    state = dict(soc=P["fill0"] * S, inv=P["fill0"] * K, u=0)
+    state = dict(soc=P["fill0"] * S, inv=P["fill0"] * K, u=0, k=0)
     target = dict(soc=P["fill0"] * S, inv=P["fill0"] * K)
     out = []
     for day0 in range(n_days):
@@ -381,7 +430,8 @@ def operate_rolling(d, P, S, E, K=0.0, H=7, forecast="perfect", w_B=None, w_H=No
         out.append(today)
         state = dict(soc=float(today["soc"].iloc[-1]),
                      inv=float(today["inv"].iloc[-1]) if "inv" in today else 0.0,
-                     u=int(round(today["u"].iloc[-1])))
+                     u=int(round(today["u"].iloc[-1])),
+                     k=int(round(today["k"].iloc[-1])) if "k" in today else 0)
         if progress and day0 % 100 == 0:
             print(f"day {day0}/{n_days}")
     return pd.concat(out, ignore_index=True)

@@ -13,8 +13,8 @@ Everything here runs from this one folder.
 
 | File | What it is | Edit it? |
 |---|---|---|
-| `tier2b.py` | The model: data loading and repair, the chronological MILP (battery, electrolyser, tank, contract), rolling-horizon operation, monthly cash, payback, regret | No – treat as the engine |
-| `test_tier2b.py` | Six checks that the model reproduces Tier 1 and that its bookkeeping adds up. Uses made-up data | No |
+| `tier2b.py` | The model: data loading and repair, the chronological MILP (battery, electrolyser in 20 MW modules, tank, contract), rolling-horizon operation, monthly cash, payback, regret | No – treat as the engine |
+| `test_tier2b.py` | Checks that the model reproduces the Tier 1 notebook (20 MW modules) and that its bookkeeping adds up. Uses made-up data | No |
 | `tier2b_analysis.ipynb` | The full analysis, Steps 0–11, with all settings in the first cell | Yes – this is where you work |
 | `pull_elexon_prices.py` | Downloads real half-hourly APX prices from the Elexon API (no key needed) and builds the daily and 6-hour price files | Only the dates/paths at the top |
 | `daily_clean.csv` | The brief's daily data (demand, generation, wind farm, price), cleaned, with flag columns | No |
@@ -69,7 +69,7 @@ kernel that has the packages above (*Select Kernel*, top right).
    ```
    python -u test_tier2b.py
    ```
-   Expect six `[PASS]` lines and `All checks passed.`
+   Expect nine `[PASS]` lines and `All checks passed.`
 
 2. **(Optional) Re-download the real prices.** Only needed if the two `elexon_*.csv` files are missing:
    ```
@@ -84,7 +84,7 @@ kernel that has the packages above (*Select Kernel*, top right).
 | Step | Question | Needs | Time |
 |---|---|---|---|
 | 0 | Data: one unbroken run of days, switch to real APX prices | Setup | seconds |
-| 1 | Does the Tier 1 design (826 MW) hold up day by day? | 0 | ~1 min |
+| 1 | Does the Tier 1 design (820 MW) hold up day by day? | 0 | ~1 min |
 | 2 | What to build when only a contracted volume earns £9.5/kg (2a–2e) | 0 | ~5 min |
 | 3 | How much does knowing the future matter? (rolling horizon) | 2a | 10–15 min |
 | 4 | Which electrolyser size holds up with no contract? (regret) | 0 | ~5 min |
@@ -105,7 +105,8 @@ Every chart is saved as a PDF in `figures/`.
 | Setting | Value | Source |
 |---|---|---|
 | Prices | Real APX (Elexon), all years; brief price kept for Step 1c | Data section: brief price = 0.46–0.49 × APX in every year |
-| Tier 1 design | 826 MW electrolyser, no battery | Tier 1 optimum at real prices |
+| Electrolyser | Whole **20 MW modules** (`E_unit = 20`): an integer number run each day, each between 20% and 95% of its capacity. Sizes must be multiples of 20 MW. `E_unit=None` gives the earlier single-block model | Tier 1 notebook (ITM POSEIDON module) |
+| Tier 1 design | 820 MW (41 modules), no battery; 860 MW at brief prices | Tier 1 optimum |
 | Tank cost `kappa_K` | £1,780 per kg of capacity (£167/kg/yr), `f_K = 0` | DESNZ (2023) Hydrogen Transport and Storage Cost Report, Table A2: £1.39/kg stored × 120 cycles/yr ÷ CRF(8%, 25 yr) |
 | Uncontracted hydrogen `v_spot` | £2.5/kg | Team estimate: cost of gas-based hydrogen |
 | Penalty per kg not delivered `c_pen` | £2.5/kg | Team estimate: cost of buying in replacement hydrogen |
@@ -126,17 +127,17 @@ generation is linearly interpolated (Tier 1 dropped them). Days with no APX pric
 
 | Where | Expected |
 |---|---|
-| `test_tier2b.py` | 6 × PASS |
+| `test_tier2b.py` | 9 × PASS |
 | Step 0a | 2,452 days, 0 missing dates |
 | Step 0d | Mean price by year ≈ £35.5, 116.9, 204.1, 95.9, 73.0, 80.9, 102.4 (2020–26) |
-| Step 1b | 580 reliable days of 2025–26: ΔZ ≈ £216.7m/yr (Tier 1 at real prices: £217m) |
-| Step 1c | Brief prices, same days: ΔZ ≈ £282.5m/yr (Tier 1: £282.8m) |
+| Step 1b | 580 reliable days of 2025–26 at 820 MW: ΔZ ≈ Tier 1's real-price result (£231m/yr) |
+| Step 1c | Brief prices, same days, 860 MW: ΔZ ≈ Tier 1's base case (£305m/yr) |
 
 Tiny differences in the last decimal are normal (solves stop within 0.01% of optimal).
 
 ---
 
-## 6. Main results (run of 19 Nov 2026)
+## 6. Main results (run of 19 Nov 2026, single-block electrolyser – to be refreshed after the 20 MW module rerun)
 
 - **Recommended:** ~343 MW electrolyser (~£690m), no battery, no tank, selling up to **140 t/day**
   under a flexible HAR-style contract. Size is set by the contract volume.
@@ -164,6 +165,7 @@ Tiny differences in the last decimal are normal (solves stop within 0.01% of opt
 | `Problem has too many rows and columns. The maximum is 5000` | Using the free licence: check `xpauth_server.xpr` exists in this folder and the VPN is on, then restart the kernel |
 | `Unidentified error associated with the global environment` on `xp.problem()` | Lost the licence server (VPN dropped or left campus). Reconnect, restart the kernel, rerun Setup and Step 0 |
 | `licensing error 21: Your license only authorizes up to release 9.9` | Install `xpress==9.9.1` (see Setup) |
+| `E = ... MW is not a whole number of 20 MW modules` | Fixed sizes must be multiples of 20 MW (e.g. 820, not 826) |
 | `got an unexpected keyword argument 'start'` or other errors after updating `tier2b.py` | Old copy still loaded: restart the kernel. Check there is no `tier2b (1).py` left from a download |
 | `No module named pandas` | Install with `python -m pip install ...` into the same Python the notebook/terminal uses |
 | A step runs for a long time | Each solve stops after 15 minutes with its best plan. For a quick version of Steps 7 and 10, set `SENS_DATA = cur` / `COND_DATA = "cur"` (2025–26 only) |
