@@ -47,10 +47,11 @@ P = dict(
 
 H2 = dict(
     D_H=None,        # firm delivery, kg per day. None = no contract: all hydrogen sold at v when made (Tier 1)
-    v_spot=4.0,      # £/kg for hydrogen beyond the contract                      [CHECK: source / team assumption]
-    c_pen=3.0,       # £/kg penalty on undelivered contract volume (buy-in cost)  [team assumption]
-    kappa_K=500.0,   # £ per kg of tank capacity (compressed gas, installed)      [CHECK: DESNZ 2023 H2 T&S cost report]
-    f_K=0.02,        # tank fixed O&M, share of capex per year                    [team assumption]
+    v_spot=2.5,      # £/kg for hydrogen beyond the contract (team estimate: cost of gas-based hydrogen)
+    c_pen=2.5,       # £/kg penalty on undelivered contract volume (team estimate: buy-in cost)
+    kappa_K=1780.0,  # £ per kg of tank capacity: DESNZ (2023) H2 T&S cost report, Table A2,
+                     # £1.39/kg stored x 120 cycles/yr / CRF(8%, 25 yr)
+    f_K=0.0,         # tank O&M already inside the DESNZ levelised cost
     n_K=25,          # tank life, years
     K_max=None,      # kg, upper bound on the tank
     c_start=0.0,     # £ per MW of electrolyser per cold start                    [team assumption; 0 = Tier 1]
