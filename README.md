@@ -22,13 +22,12 @@ A live simulator of the model is at https://contactrameezraja.github.io/windfarm
 | `tier1_model.ipynb` | The Tier 1 model in FICO Xpress, with validation, sensitivity and robustness |
 | `tier2b/` | The Tier 2B model (`tier2b.py`), its tests (`test_tier2b.py`) and the analysis notebook |
 | `figures/` | The figures used in the report |
-| `docs/` | The data note, which explains every check and fix |
 
 `data/README.txt` explains every column in `daily_clean.csv`.
 
 ## How to reproduce the report
 
-1. `pip install -r requirements.txt`
+1. `pip install pandas numpy matplotlib xpress`
 2. Run `python data/clean_data.py`, then `python data/explore.py` and `python data/audit.py` to rebuild the clean data.
 3. Run `tier1_model.ipynb` from top to bottom for the Tier 1 results.
 4. In `tier2b/`, run `python test_tier2b.py`, then `tier2b_analysis.ipynb` for the Tier 2B results.
