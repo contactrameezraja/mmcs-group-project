@@ -1,44 +1,44 @@
 # MMCS group project
 
-Battery and hydrogen storage for a Scottish wind farm. Group project for Methodology, Modelling and Consulting Skills (MMCS), University of Edinburgh, 2026.
+Battery and hydrogen investment for a 1,125 MW wind farm. Group project for Methodology, Modelling and Consulting Skills (MATH11007), University of Edinburgh, 2026 to 2027, by Windfall Analytics (Tom Bertrand, Faris Lootah, Rameez Raja, Shayan Rezaei and Mason Taylor).
 
-Our client's wind farm (peak 1,125 MW) often cannot sell all of its output because UK generation already meets demand. We are working out whether a battery, an electrolyser making hydrogen, or both would pay for themselves and how big they should be (Tier 1), then extending the model (Tier 2).
+The client's wind farm often cannot sell its output because recorded generation already meets demand. We size a battery and a hydrogen electrolyser with a mixed-integer programme (Tier 1), then play the design day by day through 2020 to 2026 under a hydrogen contract (Tier 2B).
+
+## Result
+
+We recommend a 360 MW electrolyser with a 21 tonne hydrogen tank, for about £760m, under a flexible contract of about 140 tonnes of hydrogen a day. It adds about £90m a year after capital costs. A battery is never built.
+
+A live simulator of the model is at https://contactrameezraja.github.io/windfarm-simulator/
 
 ## What is where
 
-| Folder | What it holds |
+| Path | What it holds |
 |---|---|
-| `data/raw/` | The five data files as supplied. Never edit these |
-| `data/outputs/` | `daily_clean.csv` (the file to model with), the change log, key numbers and accuracy tests |
-| `data/figures/` | Charts for the report and slides |
-| `data/*.py` | The scripts that check, clean and summarise the data |
+| `data/raw/` | The five data files as supplied in the brief, never edited |
+| `data/*.py` | Scripts that check, clean and summarise the data |
+| `data/outputs/` | `daily_clean.csv`, the change log and the validation checks |
+| `elexon/` | Scripts and saved copies of the real Elexon prices, by half hour, by day and by 6-hour block |
+| `tier1_inputs/` | The 580-day input files, the parameter table and the check tables |
+| `tier1_model.ipynb` | The Tier 1 model in FICO Xpress, with validation, sensitivity and robustness |
+| `tier2b/` | The Tier 2B model (`tier2b.py`), its tests (`test_tier2b.py`) and the analysis notebook |
+| `figures/` | The figures used in the report |
 | `docs/` | The data note, which explains every check and fix |
 
 `data/README.txt` explains every column in `daily_clean.csv`.
 
-## Getting started
+## How to reproduce the report
 
-```bash
-git clone <link from the green Code button>
-cd mmcs-group-project
-pip install -r requirements.txt
-```
+1. `pip install -r requirements.txt`
+2. Run `python data/clean_data.py`, then `python data/explore.py` and `python data/audit.py` to rebuild the clean data.
+3. Run `tier1_model.ipynb` from top to bottom for the Tier 1 results.
+4. In `tier2b/`, run `python test_tier2b.py`, then `tier2b_analysis.ipynb` for the Tier 2B results.
 
-To rebuild the clean data and charts from the raw files, run `python data/clean_data.py` then `python data/explore.py`.
+The models need a full FICO Xpress licence, because they are larger than the Community edition allows. The licence files (`xpauth_uni.xpr` and `xpauth_server.xpr`) are not in this repository. The Elexon data is saved here as CSV files, so nothing needs to be downloaded again.
 
-## Decisions so far (Kit, 2 November 2026)
+## Modelling choices
 
-- The base case is that the farm is last in line (`wf_unsold_A_MW`). The shared cut (`wf_unsold_B_MW`) is a sensitivity.
-- The low Tuesdays are a real weekly pattern, so they stay in.
-- 2025 onwards is the current system. For Tier 1, use the rows where `current_system` is True and `flag_gen_dropout` is False (580 days).
-- The electrolyser may use any of the farm's output, not only what can't be sold.
-
-## How we work
-
-- Run `git pull` before you start.
-- Make a branch for each piece of work (`git switch -c tier1-battery`) and merge it through a pull request, so someone else looks first.
-- Never edit `data/raw/`. Fixes go in `data/clean_data.py`, so they are logged.
-- Charts look slightly different on each computer, so only commit new ones when the numbers behind them change.
-- Git can't merge Word or PowerPoint edits, so draft the report and slides on OneDrive or Teams and keep finished versions here.
-- Never commit passwords, the Xpress licence file (`xpauth.xpr`) or files over 50 MB.
-- Never `git push --force` to `main`.
+- The farm is last in line, so it can only sell what demand leaves after all recorded generation.
+- 2025 onwards is treated as the current system. Tier 1 uses the 580 reliable days from 1 January 2025 to 17 September 2026.
+- The 45 days with faulty generation records in that period are removed in Tier 1 and interpolated in Tier 2B.
+- The brief's Tuesday values are kept in the base case. The report tests a Tuesday-adjusted case as a sensitivity.
+- The electrolyser may use any of the farm's output, not only what cannot be sold.
